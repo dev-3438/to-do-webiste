@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - FlowTask</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Tiempos+Headline:wght@400;500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Core Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    
+    <style>
+        :root {
+            --charcoal: #2D3748;
+            --warm-white: #FEFEFE;
+            --soft-gray: #F7FAFC;
+            --sage-green: #68D391;
+            --coral: #FC8181;
+            --amber: #F6AD55;
+            --lavender: #B794F6;
+            --light-gray: #E2E8F0;
+            --medium-gray: #A0AEC0;
+            --dark-gray: #4A5568;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--soft-gray) 0%, #F0F4F8 100%);
+            color: var(--charcoal);
+            line-height: 1.6;
+        }
+        
+        .font-tiempos { font-family: 'Tiempos Headline', serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        
+        .aurora-bg {
+            background: linear-gradient(90deg, 
+                rgba(104, 211, 145, 0.1) 0%, 
+                rgba(183, 148, 246, 0.1) 50%, 
+                rgba(246, 173, 85, 0.1) 100%);
+            background-size: 200% 100%;
+            animation: aurora-flow 8s ease-in-out infinite;
+        }
+        
+        @keyframes aurora-flow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .nav-link {
+            color: var(--dark-gray);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background: rgba(104, 211, 145, 0.1);
+            color: var(--sage-green);
+        }
+        
+        .settings-card {
+            background: var(--warm-white);
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid var(--light-gray);
+            transition: all 0.3s ease;
+        }
+        
+        .settings-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(45, 55, 72, 0.1);
+        }
+        
+        .toggle-switch {
+            position: relative;
+            width: 48px;
+            height: 24px;
+            background: var(--light-gray);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .toggle-switch.active {
+            background: var(--sage-green);
+        }
+        
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .toggle-switch.active::after {
+            transform: translateX(24px);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--sage-green), #48BB78);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(104, 211, 145, 0.4);
+        }
+        
+        .btn-secondary {
+            background: var(--medium-gray);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .btn-secondary:hover {
+            background: var(--dark-gray);
+        }
+        
+        .input-field {
+            background: var(--warm-white);
+            border: 2px solid var(--light-gray);
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: var(--sage-green);
+            box-shadow: 0 0 0 3px rgba(104, 211, 145, 0.1);
+        }
+        
+        .select-field {
+            background: var(--warm-white);
+            border: 2px solid var(--light-gray);
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .select-field:focus {
+            outline: none;
+            border-color: var(--sage-green);
+            box-shadow: 0 0 0 3px rgba(104, 211, 145, 0.1);
+        }
+        
+        .theme-option {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        
+        .theme-option:hover, .theme-option.selected {
+            border-color: var(--sage-green);
+            transform: scale(1.05);
+        }
+        
+        .shortcut-key {
+            background: var(--soft-gray);
+            border: 1px solid var(--light-gray);
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--dark-gray);
+        }
+    </style>
+</head>
+<body class="aurora-bg min-h-screen">
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-green-400 to-blue-500 flex items-center justify-center">
+                        <span class="text-white font-bold text-sm">F</span>
+                    </div>
+                    <h1 class="font-tiempos text-xl font-bold text-gray-800">FlowTask</h1>
+                </div>
+                
+                <div class="flex items-center space-x-6">
+                    <a href="index.html" class="nav-link">Tasks</a>
+                    <a href="analytics.html" class="nav-link">Analytics</a>
+                    <a href="categories.html" class="nav-link">Categories</a>
+                    <a href="settings.html" class="nav-link active">Settings</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="pt-24 pb-8 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-8">
+                <h2 class="font-tiempos text-4xl font-bold text-gray-800 mb-4">Settings</h2>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                    Customize your FlowTask experience and preferences.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="px-4 sm:px-6 lg:px-8 pb-12">
+        <div class="max-w-4xl mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Settings Navigation -->
+                <div class="lg:col-span-1">
+                    <div class="settings-card">
+                        <h3 class="font-tiempos text-lg font-semibold mb-4">Settings</h3>
+                        <nav class="space-y-2">
+                            <button class="settings-tab w-full text-left px-3 py-2 rounded-lg bg-green-100 text-green-700 font-medium" data-tab="appearance">
+                                🎨 Appearance
+                            </button>
+                            <button class="settings-tab w-full text-left px-3 py-2 rounded-lg hover:bg-gray-100 text-gray-600" data-tab="notifications">
+                                🔔 Notifications
+                            </button>
+                            <button class="settings-tab w-full text-left px-3 py-2 rounded-lg hover:bg-gray-100 text-gray-600" data-tab="data">
+                                💾 Data Management
+                            </button>
+                            <button class="settings-tab w-full text-left px-3 py-2 rounded-lg hover:bg-gray-100 text-gray-600" data-tab="shortcuts">
+                                ⌨️ Shortcuts
+                            </button>
+                            <button class="settings-tab w-full text-left px-3 py-2 rounded-lg hover:bg-gray-100 text-gray-600" data-tab="advanced">
+                                ⚙️ Advanced
+                            </button>
+                        </nav>
+                    </div>
+                </div>
+
+                <!-- Settings Content -->
+                <div class="lg:col-span-2">
+                    <!-- Appearance Settings -->
+                    <div id="appearance-tab" class="settings-content">
+                        <div class="settings-card">
+                            <h3 class="font-tiempos text-xl font-semibold mb-6">Appearance Settings</h3>
+                            
+                            <div class="space-y-6">
+                                <!-- Theme Selection -->
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-3">Theme</label>
+                                    <div class="grid grid-cols-3 gap-4">
+                                        <div class="text-center">
+                                            <div class="theme-option selected" style="background: linear-gradient(135deg, #FEFEFE, #F7FAFC);" data-theme="light">
+                                                ☀️
+                                            </div>
+                                            <p class="text-xs text-gray-600 mt-2">Light</p>
+                                        </div>
+                                        <div class="text-center">
+                                            <div class="theme-option" style="background: linear-gradient(135deg, #2D3748, #1A202C);" data-theme="dark">
+                                                🌙
+                                            </div>
+                                            <p class="text-xs text-gray-600 mt-2">Dark</p>
+                                        </div>
+                                        <div class="text-center">
+                                            <div class="theme-option" style="background: linear-gradient(135deg, #F7FAFC, #E2E8F0);" data-theme="auto">
+                                                🔄
+                                            </div>
+                                            <p class="text-xs text-gray-600 mt-2">Auto</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Color Palette -->
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-3">Accent Color</label>
+                                    <div class="grid grid-cols-8 gap-2">
+                                        <div class="w-8 h-8 rounded-lg cursor-pointer border-2 border-green-500" style="background: #68D391;" data-color="green"></div>
+                                        <div class="w-8 h-8 rounded-lg cursor-pointer border-2 border-transparent hover:border-gray-400" style="background: #B794F6;" data-color="purple"></div>
+                                        <div class="w-8 h-8 rounded-lg cursor-pointer border-2 border-transparent hover:border-gray-400" style="background: #F6AD55;" data-color="orange"></div>
+                                        <div class="w-8 h-8 rounded-lg cursor-pointer border-2 border-transparent hover:border-gray-400" style="background: #FC8181;" data-color="red"></div>
+                                        <div class="w-8 h-8 rounded-lg cursor-pointer border-2 border-transparent hover:border-gray-400" style="background: #4FD1C7;" data-color="teal"></div>
+                                        <div class="w-8 h-8 rounded-lg cursor-pointer border-2 border-transparent hover:border-gray-400" style="background: #F687B3;" data-color="pink"></div>
+                                        <div class="w-8 h-8 rounded-lg cursor-pointer border-2 border-transparent hover:border-gray-400" style="background: #9F7AEA;" data-color="violet"></div>
+                                        <div class="w-8 h-8 rounded-lg cursor-pointer border-2 border-transparent hover:border-gray-400" style="background: #FBB6CE;" data-color="rose"></div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Font Size -->
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Font Size</label>
+                                    <select class="select-field w-full">
+                                        <option value="small">Small</option>
+                                        <option value="medium" selected>Medium</option>
+                                        <option value="large">Large</option>
+                                        <option value="extra-large">Extra Large</option>
+                                    </select>
+                                </div>
+                                
+                                <!-- Animation Settings -->
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <h4 class="font-medium text-gray-800">Animations</h4>
+                                        <p class="text-sm text-gray-600">Enable smooth transitions and micro-interactions</p>
+                                    </div>
+                                    <div class="toggle-switch active" data-setting="animations"></div>
+                                </div>
+                                
+                                <!-- Reduced Motion -->
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <h4 class="font-medium text-gray-800">Reduced Motion</h4>
+                                        <p class="text-sm text-gray-600">Minimize animations for accessibility</p>
+                                    </div>
+                                    <div class="toggle-switch" data-setting="reduced-motion"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Notifications Settings -->
+                    <div id="notifications-tab" class="settings-content hidden">
+                        <div class="settings-card">
+                            <h3 class="font-tiempos text-xl font-semibold mb-6">Notification Settings</h3>
+                            
+                            <div class="space-y-6">
+                                <!-- Master Toggle -->
+                                <div class="flex items-center justify-between p-4 bg-green-50 rounded-lg">
+                                    <div>
+                                        <h4 class="font-medium text-gray-800">Enable Notifications</h4>
+                                        <p class="text-sm text-gray-600">Master switch for all notifications</p>
+                                    </div>
+                                    <div class="toggle-switch active" data-setting="notifications"></div>
+                                </div>
+                                
+                                <!-- Task Reminders -->
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <h4 class="font-medium text-gray-800">Task Reminders</h4>
+                                        <p class="text-sm text-gray-600">Get notified about due tasks</p>
+                                    </div>
+                                    <div class="toggle-switch active" data-setting="task-reminders"></div>
+                                </div>
+                                
+                                <!-- Daily Summary -->
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <h4 class="font-medium text-gray-800">Daily Summary</h4>
+                                        <p class="text-sm text-gray-600">Receive daily productivity reports</p>
+                                    </div>
+                                    <div class="toggle-switch active" data-setting="daily-summary"></div>
+                                </div>
+                                
+                                <!-- Achievement Notifications -->
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <h4 class="font-medium text-gray-800">Achievements</h4>
+                                        <p class="text-sm text-gray-600">Celebrate your productivity milestones</p>
+                                    </div>
+                                    <div class="toggle-switch active" data-setting="achievements"></div>
+                                </div>
+                                
+                                <!-- Reminder Time -->
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Default Reminder Time</label>
+                                    <select class="select-field w-full">
+                                        <option value="5">5 minutes before</option>
+                                        <option value="15">15 minutes before</option>
+                                        <option value="30" selected>30 minutes before</option>
+                                        <option value="60">1 hour before</option>
+                                        <option value="1440">1 day before</option>
+                                    </select>
+                                </div>
+                                
+                                <!-- Quiet Hours -->
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Quiet Hours</label>
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-xs text-gray-600 mb-1">From</label>
+                                            <input type="time" class="input-field w-full" value="22:00">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs text-gray-600 mb-1">To</label>
+                                            <input type="time" class="input-field w-full" value="08:00">
+                                        </div>
+                                    </div>
+                                    <p class="text-xs text-gray-500 mt-2">No notifications during quiet hours</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Data Management Settings -->
+                    <div id="data-tab" class="settings-content hidden">
+                        <div class="settings-card">
+                            <h3 class="font-tiempos text-xl font-semibold mb-6">Data Management</h3>
+                            
+                            <div class="space-y-6">
+                                <!-- Export Data -->
+                                <div>
+                                    <h4 class="font-medium text-gray-800 mb-2">Export Data</h4>
+                                    <p class="text-sm text-gray-600 mb-4">Download your tasks and settings</p>
+                                    <div class="flex gap-3">
+                                        <button class="btn-primary">Export as JSON</button>
+                                        <button class="btn-secondary">Export as CSV</button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Import Data -->
+                                <div>
+                                    <h4 class="font-medium text-gray-800 mb-2">Import Data</h4>
+                                    <p class="text-sm text-gray-600 mb-4">Import tasks from another app</p>
+                                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                                        <input type="file" id="import-file" class="hidden" accept=".json,.csv">
+                                        <label for="import-file" class="cursor-pointer">
+                                            <div class="text-gray-400 mb-2">📁</div>
+                                            <p class="text-sm text-gray-600">Click to select file</p>
+                                            <p class="text-xs text-gray-500">Supports JSON and CSV formats</p>
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <!-- Backup Settings -->
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <h4 class="font-medium text-gray-800">Auto Backup</h4>
+                                        <p class="text-sm text-gray-600">Automatically backup data to browser storage</p>
+                                    </div>
+                                    <div class="toggle-switch active" data-setting="auto-backup"></div>
+                                </div>
+                                
+                                <!-- Clear Data -->
+                                <div>
+                                    <h4 class="font-medium text-gray-800 mb-2">Clear All Data</h4>
+                                    <p class="text-sm text-gray-600 mb-4">Permanently delete all tasks and settings</p>
+                                    <button class="btn-secondary bg-red-500 hover:bg-red-600">Delete All Data</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Shortcuts Settings -->
+                    <div id="shortcuts-tab" class="settings-content hidden">
+                        <div class="settings-card">
+                            <h3 class="font-tiempos text-xl font-semibold mb-6">Keyboard Shortcuts</h3>
+                            
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                    <div>
+                                        <h4 class="font-medium text-gray-800">Quick Add Task</h4>
+                                        <p class="text-sm text-gray-600">Open task creation modal</p>
+                                    </div>
+                                    <div class="flex items-center space-x-1">
+                                        <span class="shortcut-key">Ctrl</span>
+                                        <span class="text-gray-400">+</span>
+                                        <span class="shortcut-key">N</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                    <div>
+                                        <h4 class="font-medium text-gray-800">Search Tasks</h4>
+                                        <p class="text-sm text-gray-600">Focus search input</p>
+                                    </div>
+                                    <div class="flex items-center space-x-1">
+                                        <span class="shortcut-key">Ctrl</span>
+                                        <span class="text-gray-400">+</span>
+                                        <span class="shortcut-key">F</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                    <div>
+                                        <h4 class="font-medium text-gray-800">Toggle Sidebar</h4>
+                                        <p class="text-sm text-gray-600">Show/hide sidebar</p>
+                                    </div>
+                                    <div class="flex items-center space-x-1">
+                                        <span class="shortcut-key">Ctrl</span>
+                                        <span class="text-gray-400">+</span>
+                                        <span class="shortcut-key">B</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                    <div>
+                                        <h4 class="font-medium text-gray-800">Complete Task</h4>
+                                        <p class="text-sm text-gray-600">Mark selected task as done</p>
+                                    </div>
+                                    <div class="flex items-center space-x-1">
+                                        <span class="shortcut-key">Ctrl</span>
+                                        <span class="text-gray-400">+</span>
+                                        <span class="shortcut-key">Enter</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                    <div>
+                                        <h4 class="font-medium text-gray-800">Delete Task</h4>
+                                        <p class="text-sm text-gray-600">Delete selected task</p>
+                                    </div>
+                                    <div class="flex items-center space-x-1">
+                                        <span class="shortcut-key">Delete</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                    <div>
+                                        <h4 class="font-medium text-gray-800">Switch View</h4>
+                                        <p class="text-sm text-gray-600">Toggle between task views</p>
+                                    </div>
+                                    <div class="flex items-center space-x-1">
+                                        <span class="shortcut-key">Ctrl</span>
+                                        <span class="text-gray-400">+</span>
+                                        <span class="shortcut-key">1-4</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-6 p-4 bg-blue-50 rounded-lg">
+                                <h4 class="font-medium text-blue-800 mb-2">💡 Pro Tip</h4>
+                                <p class="text-sm text-blue-700">
+                                    Press <span class="shortcut-key bg-blue-200">?</span> anytime to see all available shortcuts.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Advanced Settings -->
+                    <div id="advanced-tab" class="settings-content hidden">
+                        <div class="settings-card">
+                            <h3 class="font-tiempos text-xl font-semibold mb-6">Advanced Settings</h3>
+                            
+                            <div class="space-y-6">
+                                <!-- Performance -->
+                                <div>
+                                    <h4 class="font-medium text-gray-800 mb-2">Performance</h4>
+                                    <div class="space-y-3">
+                                        <div class="flex items-center justify-between">
+                                            <div>
+                                                <span class="text-sm text-gray-700">Hardware Acceleration</span>
+                                                <p class="text-xs text-gray-500">Use GPU for smoother animations</p>
+                                            </div>
+                                            <div class="toggle-switch active" data-setting="hardware-acceleration"></div>
+                                        </div>
+                                        
+                                        <div class="flex items-center justify-between">
+                                            <div>
+                                                <span class="text-sm text-gray-700">Lazy Loading</span>
+                                                <p class="text-xs text-gray-500">Load content as needed</p>
+                                            </div>
+                                            <div class="toggle-switch active" data-setting="lazy-loading"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Privacy -->
+                                <div>
+                                    <h4 class="font-medium text-gray-800 mb-2">Privacy</h4>
+                                    <div class="space-y-3">
+                                        <div class="flex items-center justify-between">
+                                            <div>
+                                                <span class="text-sm text-gray-700">Analytics</span>
+                                                <p class="text-xs text-gray-500">Help improve the app</p>
+                                            </div>
+                                            <div class="toggle-switch" data-setting="analytics"></div>
+                                        </div>
+                                        
+                                        <div class="flex items-center justify-between">
+                                            <div>
+                                                <span class="text-sm text-gray-700">Error Reporting</span>
+                                                <p class="text-xs text-gray-500">Send crash reports</p>
+                                            </div>
+                                            <div class="toggle-switch active" data-setting="error-reporting"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Experimental -->
+                                <div>
+                                    <h4 class="font-medium text-gray-800 mb-2">Experimental Features</h4>
+                                    <div class="space-y-3">
+                                        <div class="flex items-center justify-between">
+                                            <div>
+                                                <span class="text-sm text-gray-700">AI Suggestions</span>
+                                                <p class="text-xs text-gray-500">Smart task recommendations</p>
+                                            </div>
+                                            <div class="toggle-switch" data-setting="ai-suggestions"></div>
+                                        </div>
+                                        
+                                        <div class="flex items-center justify-between">
+                                            <div>
+                                                <span class="text-sm text-gray-700">Voice Input</span>
+                                                <p class="text-xs text-gray-500">Add tasks using voice</p>
+                                            </div>
+                                            <div class="toggle-switch" data-setting="voice-input"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Reset Settings -->
+                                <div>
+                                    <h4 class="font-medium text-gray-800 mb-2">Reset</h4>
+                                    <p class="text-sm text-gray-600 mb-3">Restore all settings to default values</p>
+                                    <button class="btn-secondary bg-amber-500 hover:bg-amber-600">Reset All Settings</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <p class="text-sm text-gray-500">
+                    © 2024 FlowTask. Crafted with precision for productive minds.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Tab switching functionality
+            const tabButtons = document.querySelectorAll('.settings-tab');
+            const tabContents = document.querySelectorAll('.settings-content');
+            
+            tabButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const targetTab = this.dataset.tab;
+                    
+                    // Update button states
+                    tabButtons.forEach(b => {
+                        b.classList.remove('bg-green-100', 'text-green-700', 'font-medium');
+                        b.classList.add('text-gray-600', 'hover:bg-gray-100');
+                    });
+                    this.classList.remove('text-gray-600', 'hover:bg-gray-100');
+                    this.classList.add('bg-green-100', 'text-green-700', 'font-medium');
+                    
+                    // Show/hide content
+                    tabContents.forEach(content => {
+                        content.classList.add('hidden');
+                    });
+                    document.getElementById(targetTab + '-tab').classList.remove('hidden');
+                });
+            });
+            
+            // Toggle switches
+            const toggles = document.querySelectorAll('.toggle-switch');
+            toggles.forEach(toggle => {
+                toggle.addEventListener('click', function() {
+                    this.classList.toggle('active');
+                    const setting = this.dataset.setting;
+                    const isActive = this.classList.contains('active');
+                    console.log(`Setting ${setting} changed to:`, isActive);
+                    
+                    // Save setting to localStorage
+                    localStorage.setItem(`setting_${setting}`, isActive);
+                });
+            });
+            
+            // Theme selection
+            const themeOptions = document.querySelectorAll('.theme-option');
+            themeOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    themeOptions.forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                    const theme = this.dataset.theme;
+                    console.log('Theme changed to:', theme);
+                    
+                    // Apply theme (you would implement theme switching logic here)
+                    document.body.className = document.body.className.replace(/theme-\w+/g, '');
+                    document.body.classList.add(`theme-${theme}`);
+                });
+            });
+            
+            // Color selection
+            const colorOptions = document.querySelectorAll('[data-color]');
+            colorOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    colorOptions.forEach(opt => opt.classList.remove('border-green-500'));
+                    colorOptions.forEach(opt => opt.classList.add('border-transparent'));
+                    this.classList.remove('border-transparent');
+                    this.classList.add('border-green-500');
+                    
+                    const color = this.dataset.color;
+                    console.log('Accent color changed to:', color);
+                    
+                    // Update CSS custom properties
+                    const root = document.documentElement;
+                    const colorMap = {
+                        green: '#68D391',
+                        purple: '#B794F6',
+                        orange: '#F6AD55',
+                        red: '#FC8181',
+                        teal: '#4FD1C7',
+                        pink: '#F687B3',
+                        violet: '#9F7AEA',
+                        rose: '#FBB6CE'
+                    };
+                    root.style.setProperty('--sage-green', colorMap[color]);
+                });
+            });
+            
+            // Load saved settings
+            const loadSettings = () => {
+                toggles.forEach(toggle => {
+                    const setting = toggle.dataset.setting;
+                    const savedValue = localStorage.getItem(`setting_${setting}`);
+                    if (savedValue !== null) {
+                        if (savedValue === 'true') {
+                            toggle.classList.add('active');
+                        } else {
+                            toggle.classList.remove('active');
+                        }
+                    }
+                });
+            };
+            
+            loadSettings();
+            
+            // Import file handling
+            document.getElementById('import-file').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    console.log('Importing file:', file.name);
+                    // Here you would handle the file import logic
+                    alert(`Importing ${file.name}...`);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

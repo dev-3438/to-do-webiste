@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - FlowTask</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Tiempos+Headline:wght@400;500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Core Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    
+    <style>
+        :root {
+            --charcoal: #2D3748;
+            --warm-white: #FEFEFE;
+            --soft-gray: #F7FAFC;
+            --sage-green: #68D391;
+            --coral: #FC8181;
+            --amber: #F6AD55;
+            --lavender: #B794F6;
+            --light-gray: #E2E8F0;
+            --medium-gray: #A0AEC0;
+            --dark-gray: #4A5568;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--soft-gray) 0%, #F0F4F8 100%);
+            color: var(--charcoal);
+            line-height: 1.6;
+        }
+        
+        .font-tiempos { font-family: 'Tiempos Headline', serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        
+        .aurora-bg {
+            background: linear-gradient(90deg, 
+                rgba(104, 211, 145, 0.1) 0%, 
+                rgba(183, 148, 246, 0.1) 50%, 
+                rgba(246, 173, 85, 0.1) 100%);
+            background-size: 200% 100%;
+            animation: aurora-flow 8s ease-in-out infinite;
+        }
+        
+        @keyframes aurora-flow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .stats-card {
+            background: var(--warm-white);
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid var(--light-gray);
+            transition: all 0.3s ease;
+        }
+        
+        .stats-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(45, 55, 72, 0.1);
+        }
+        
+        .nav-link {
+            color: var(--dark-gray);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background: rgba(104, 211, 145, 0.1);
+            color: var(--sage-green);
+        }
+        
+        .chart-container {
+            height: 300px;
+            width: 100%;
+        }
+        
+        .metric-card {
+            background: linear-gradient(135deg, var(--warm-white) 0%, var(--soft-gray) 100%);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--light-gray);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--sage-green), var(--lavender), var(--amber));
+        }
+        
+        .progress-bar {
+            background: var(--light-gray);
+            border-radius: 6px;
+            height: 8px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--sage-green), #48BB78);
+            border-radius: 6px;
+            transition: width 1s ease-out;
+        }
+        
+        .insight-card {
+            background: var(--warm-white);
+            border-radius: 8px;
+            padding: 16px;
+            border-left: 4px solid var(--sage-green);
+            margin-bottom: 12px;
+        }
+        
+        .category-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            margin: 2px;
+        }
+        
+        .category-work { background: rgba(104, 211, 145, 0.2); color: #38A169; }
+        .category-personal { background: rgba(183, 148, 246, 0.2); color: #805AD5; }
+        .category-health { background: rgba(246, 173, 85, 0.2); color: #DD6B20; }
+        .category-learning { background: rgba(252, 129, 129, 0.2); color: #E53E3E; }
+    </style>
+</head>
+<body class="aurora-bg min-h-screen">
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-green-400 to-blue-500 flex items-center justify-center">
+                        <span class="text-white font-bold text-sm">F</span>
+                    </div>
+                    <h1 class="font-tiempos text-xl font-bold text-gray-800">FlowTask</h1>
+                </div>
+                
+                <div class="flex items-center space-x-6">
+                    <a href="index.html" class="nav-link">Tasks</a>
+                    <a href="analytics.html" class="nav-link active">Analytics</a>
+                    <a href="categories.html" class="nav-link">Categories</a>
+                    <a href="settings.html" class="nav-link">Settings</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="pt-24 pb-8 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-8">
+                <h2 class="font-tiempos text-4xl font-bold text-gray-800 mb-4">Productivity Analytics</h2>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                    Insights into your task completion patterns and productivity trends.
+                </p>
+            </div>
+            
+            <!-- Time Period Selector -->
+            <div class="flex justify-center mb-8">
+                <div class="bg-white rounded-lg p-1 border border-gray-200">
+                    <button class="period-btn px-4 py-2 rounded-md text-sm font-medium bg-green-100 text-green-700" data-period="week">This Week</button>
+                    <button class="period-btn px-4 py-2 rounded-md text-sm font-medium text-gray-600 hover:bg-gray-100" data-period="month">This Month</button>
+                    <button class="period-btn px-4 py-2 rounded-md text-sm font-medium text-gray-600 hover:bg-gray-100" data-period="year">This Year</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="px-4 sm:px-6 lg:px-8 pb-12">
+        <div class="max-w-7xl mx-auto">
+            <!-- Key Metrics -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="metric-card">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-sm font-medium text-gray-600">Tasks Completed</h3>
+                        <span class="text-2xl">✅</span>
+                    </div>
+                    <div class="text-3xl font-bold text-gray-800 mb-2">47</div>
+                    <div class="text-sm text-green-600">+12% from last week</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-sm font-medium text-gray-600">Completion Rate</h3>
+                        <span class="text-2xl">📈</span>
+                    </div>
+                    <div class="text-3xl font-bold text-gray-800 mb-2">89%</div>
+                    <div class="text-sm text-green-600">+5% from last week</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-sm font-medium text-gray-600">Avg. Daily Tasks</h3>
+                        <span class="text-2xl">⚡</span>
+                    </div>
+                    <div class="text-3xl font-bold text-gray-800 mb-2">6.7</div>
+                    <div class="text-sm text-amber-600">-0.3 from last week</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-sm font-medium text-gray-600">Current Streak</h3>
+                        <span class="text-2xl">🔥</span>
+                    </div>
+                    <div class="text-3xl font-bold text-gray-800 mb-2">7</div>
+                    <div class="text-sm text-gray-500">days</div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- Completion Trends -->
+                <div class="stats-card">
+                    <h3 class="font-tiempos text-lg font-semibold mb-4">Completion Trends</h3>
+                    <div id="completion-chart" class="chart-container"></div>
+                </div>
+                
+                <!-- Category Distribution -->
+                <div class="stats-card">
+                    <h3 class="font-tiempos text-lg font-semibold mb-4">Category Distribution</h3>
+                    <div id="category-chart" class="chart-container"></div>
+                </div>
+            </div>
+
+            <!-- Productivity Insights -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Weekly Progress -->
+                <div class="stats-card">
+                    <h3 class="font-tiempos text-lg font-semibold mb-4">Weekly Progress</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span>Monday</span>
+                                <span class="font-mono">8/9</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 89%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span>Tuesday</span>
+                                <span class="font-mono">7/8</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 88%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span>Wednesday</span>
+                                <span class="font-mono">9/10</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 90%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span>Thursday</span>
+                                <span class="font-mono">6/7</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 86%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span>Friday</span>
+                                <span class="font-mono">5/6</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 83%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span>Saturday</span>
+                                <span class="font-mono">4/5</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 80%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span>Sunday</span>
+                                <span class="font-mono">3/4</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 75%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Priority Breakdown -->
+                <div class="stats-card">
+                    <h3 class="font-tiempos text-lg font-semibold mb-4">Priority Analysis</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-3 bg-red-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-3 h-3 bg-red-400 rounded-full"></div>
+                                <span class="font-medium">High Priority</span>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-mono font-bold">15</div>
+                                <div class="text-xs text-gray-500">93% completed</div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center justify-between p-3 bg-yellow-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-3 h-3 bg-yellow-400 rounded-full"></div>
+                                <span class="font-medium">Medium Priority</span>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-mono font-bold">22</div>
+                                <div class="text-xs text-gray-500">88% completed</div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-3 h-3 bg-green-400 rounded-full"></div>
+                                <span class="font-medium">Low Priority</span>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-mono font-bold">10</div>
+                                <div class="text-xs text-gray-500">85% completed</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 p-4 bg-blue-50 rounded-lg">
+                        <h4 class="font-medium text-blue-800 mb-2">💡 Insight</h4>
+                        <p class="text-sm text-blue-700">
+                            You're excelling at completing high-priority tasks! Consider tackling more medium-priority items to balance your workload.
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- AI Insights -->
+                <div class="stats-card">
+                    <h3 class="font-tiempos text-lg font-semibold mb-4">Smart Insights</h3>
+                    <div class="space-y-4">
+                        <div class="insight-card">
+                            <div class="flex items-start space-x-3">
+                                <div class="text-green-500 text-lg">🎯</div>
+                                <div>
+                                    <h4 class="font-medium text-gray-800 mb-1">Peak Performance</h4>
+                                    <p class="text-sm text-gray-600">Your most productive hours are between 9-11 AM. Schedule important tasks during this window.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="insight-card">
+                            <div class="flex items-start space-x-3">
+                                <div class="text-amber-500 text-lg">⚖️</div>
+                                <div>
+                                    <h4 class="font-medium text-gray-800 mb-1">Balance Tip</h4>
+                                    <p class="text-sm text-gray-600">Consider reducing high-priority tasks by 20% to avoid burnout while maintaining productivity.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="insight-card">
+                            <div class="flex items-start space-x-3">
+                                <div class="text-purple-500 text-lg">📅</div>
+                                <div>
+                                    <h4 class="font-medium text-gray-800 mb-1">Weekly Pattern</h4>
+                                    <p class="text-sm text-gray-600">You tend to be most productive on Wednesdays. Plan challenging tasks accordingly.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="insight-card">
+                            <div class="flex items-start space-x-3">
+                                <div class="text-blue-500 text-lg">🔄</div>
+                                <div>
+                                    <h4 class="font-medium text-gray-800 mb-1">Category Focus</h4>
+                                    <p class="text-sm text-gray-600">Work tasks dominate your list. Consider adding more personal development goals.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <p class="text-sm text-gray-500">
+                    © 2024 FlowTask. Crafted with precision for productive minds.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize Charts
+        document.addEventListener('DOMContentLoaded', function() {
+            // Completion Trends Chart
+            const completionChart = echarts.init(document.getElementById('completion-chart'));
+            const completionOption = {
+                tooltip: {
+                    trigger: 'axis',
+                    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                    borderColor: '#E2E8F0',
+                    textStyle: { color: '#2D3748' }
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    axisLine: { lineStyle: { color: '#E2E8F0' } },
+                    axisTick: { lineStyle: { color: '#E2E8F0' } },
+                    axisLabel: { color: '#A0AEC0' }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLine: { lineStyle: { color: '#E2E8F0' } },
+                    axisTick: { lineStyle: { color: '#E2E8F0' } },
+                    axisLabel: { color: '#A0AEC0' },
+                    splitLine: { lineStyle: { color: '#F7FAFC' } }
+                },
+                series: [{
+                    name: 'Completed Tasks',
+                    type: 'line',
+                    data: [8, 7, 9, 6, 5, 4, 3],
+                    smooth: true,
+                    lineStyle: { color: '#68D391', width: 3 },
+                    itemStyle: { color: '#68D391' },
+                    areaStyle: {
+                        color: {
+                            type: 'linear',
+                            x: 0, y: 0, x2: 0, y2: 1,
+                            colorStops: [
+                                { offset: 0, color: 'rgba(104, 211, 145, 0.3)' },
+                                { offset: 1, color: 'rgba(104, 211, 145, 0.05)' }
+                            ]
+                        }
+                    }
+                }]
+            };
+            completionChart.setOption(completionOption);
+
+            // Category Distribution Chart
+            const categoryChart = echarts.init(document.getElementById('category-chart'));
+            const categoryOption = {
+                tooltip: {
+                    trigger: 'item',
+                    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                    borderColor: '#E2E8F0',
+                    textStyle: { color: '#2D3748' }
+                },
+                series: [{
+                    name: 'Categories',
+                    type: 'pie',
+                    radius: ['40%', '70%'],
+                    center: ['50%', '50%'],
+                    data: [
+                        { value: 18, name: 'Work', itemStyle: { color: '#68D391' } },
+                        { value: 12, name: 'Personal', itemStyle: { color: '#B794F6' } },
+                        { value: 8, name: 'Health', itemStyle: { color: '#F6AD55' } },
+                        { value: 9, name: 'Learning', itemStyle: { color: '#FC8181' } }
+                    ],
+                    emphasis: {
+                        itemStyle: {
+                            shadowBlur: 10,
+                            shadowOffsetX: 0,
+                            shadowColor: 'rgba(0, 0, 0, 0.5)'
+                        }
+                    },
+                    label: {
+                        color: '#2D3748',
+                        fontSize: 12
+                    }
+                }]
+            };
+            categoryChart.setOption(categoryOption);
+
+            // Make charts responsive
+            window.addEventListener('resize', function() {
+                completionChart.resize();
+                categoryChart.resize();
+            });
+
+            // Period selector functionality
+            const periodButtons = document.querySelectorAll('.period-btn');
+            periodButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    periodButtons.forEach(b => {
+                        b.classList.remove('bg-green-100', 'text-green-700');
+                        b.classList.add('text-gray-600', 'hover:bg-gray-100');
+                    });
+                    this.classList.remove('text-gray-600', 'hover:bg-gray-100');
+                    this.classList.add('bg-green-100', 'text-green-700');
+                    
+                    // Here you would update the charts with new data based on the selected period
+                    console.log('Period changed to:', this.dataset.period);
+                });
+            });
+
+            // Animate progress bars on load
+            setTimeout(() => {
+                const progressBars = document.querySelectorAll('.progress-fill');
+                progressBars.forEach(bar => {
+                    const width = bar.style.width;
+                    bar.style.width = '0%';
+                    setTimeout(() => {
+                        bar.style.width = width;
+                    }, 100);
+                });
+            }, 500);
+        });
+    </script>
+</body>
+</html>
